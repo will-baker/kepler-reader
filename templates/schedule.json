@@ -1,0 +1,16 @@
+{
+  "schedules": [
+    {
+      "enabled": false,
+      "days": ["monday", "wednesday", "friday"],
+      "time": "06:00",
+      "custom_prompt": null
+    },
+    {
+      "enabled": false,
+      "days": ["saturday"],
+      "time": "08:00",
+      "custom_prompt": "its the weekend, focus on deep dives and strategic analysis over the last 30 days"
+    }
+  ]
+}

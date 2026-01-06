@@ -1,0 +1,242 @@
+/* Kepler Theme - International Orange (#FF4F00) */
+
+Screen {
+    background: #1a1a1a;
+}
+
+/* Header Bar */
+HeaderBar {
+    dock: top;
+    height: 1;
+    background: #2a2a2a;
+    color: #ffffff;
+    padding: 0 1;
+}
+
+#header-content {
+    width: 100%;
+}
+
+/* Footer Bar */
+FooterBar {
+    dock: bottom;
+    height: 1;
+    background: #2a2a2a;
+    color: #888888;
+    padding: 0 1;
+}
+
+/* Main Content Area */
+#main-content {
+    height: 1fr;
+}
+
+/* Article List Pane (40%) */
+#list-pane {
+    width: 40%;
+    border-right: solid #333333;
+}
+
+ArticleListItem {
+    padding: 1 2;
+    height: auto;
+}
+
+ArticleListItem:focus {
+    background: #FF4F00;
+    color: #ffffff;
+}
+
+ArticleListItem:hover {
+    background: #333333;
+}
+
+ArticleListItem.--highlight {
+    background: #FF4F00;
+}
+
+#article-content {
+    width: 100%;
+}
+
+/* Reader Pane (60%) */
+#reader-pane {
+    width: 60%;
+    padding: 1 2;
+}
+
+ReaderHeader {
+    height: auto;
+    margin-bottom: 1;
+    color: #cccccc;
+}
+
+ReaderContent {
+    height: 1fr;
+    padding: 0 1;
+}
+
+/* Splash Screen */
+#splash-container {
+    align: center middle;
+    width: 100%;
+    height: 100%;
+}
+
+#logo {
+    text-align: center;
+    color: #FF4F00;
+    text-style: bold;
+}
+
+#version {
+    text-align: center;
+    color: #888888;
+    margin-top: 1;
+}
+
+#status {
+    text-align: center;
+    margin-top: 2;
+}
+
+#continue {
+    text-align: center;
+    color: #666666;
+}
+
+/* Help Screen */
+#help-container {
+    align: center middle;
+    width: 100%;
+    height: 100%;
+}
+
+#help-content {
+    background: #2a2a2a;
+    border: solid #FF4F00;
+    padding: 2;
+    width: 70%;
+    height: 80%;
+}
+
+/* Run Dialog */
+#run-dialog {
+    align: center middle;
+    background: #2a2a2a;
+    border: solid #FF4F00;
+    padding: 2;
+    width: 60%;
+    height: auto;
+    max-height: 50%;
+}
+
+#run-title {
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#run-description {
+    color: #888888;
+    margin-bottom: 2;
+}
+
+#run-dialog Input {
+    margin: 1 0;
+}
+
+#run-buttons {
+    margin-top: 2;
+    align: right middle;
+}
+
+#run-buttons Button {
+    margin-left: 1;
+}
+
+/* Feedback Dialog */
+#feedback-dialog {
+    align: center middle;
+    background: #2a2a2a;
+    border: solid #FF4F00;
+    padding: 2;
+    width: 50%;
+    height: auto;
+}
+
+#feedback-title {
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#feedback-options {
+    margin-bottom: 2;
+}
+
+#feedback-dialog Input {
+    margin-top: 1;
+}
+
+/* Button Styles */
+Button {
+    background: #333333;
+    color: #ffffff;
+    border: none;
+}
+
+Button:hover {
+    background: #444444;
+}
+
+Button.-primary {
+    background: #FF4F00;
+    color: #ffffff;
+}
+
+Button.-primary:hover {
+    background: #FF6633;
+}
+
+/* Input Styles */
+Input {
+    background: #333333;
+    border: solid #444444;
+}
+
+Input:focus {
+    border: solid #FF4F00;
+}
+
+/* Markdown Styles */
+Markdown {
+    margin: 0;
+}
+
+MarkdownH1 {
+    color: #FF4F00;
+    text-style: bold;
+    margin: 1 0;
+}
+
+MarkdownH2 {
+    color: #FF4F00;
+    margin: 1 0;
+}
+
+MarkdownH3 {
+    color: #cccccc;
+    text-style: bold;
+    margin: 1 0;
+}
+
+MarkdownBlockQuote {
+    background: #2a2a2a;
+    border-left: thick #FF4F00;
+    padding-left: 1;
+    margin: 1 0;
+}
+
+MarkdownFence {
+    background: #2a2a2a;
+    margin: 1 0;
+}

@@ -1,0 +1,9 @@
+{
+  "blacklisted_domains": [
+    "reddit.com",
+    "medium.com",
+    "linkedin.com"
+  ],
+  "max_items": 30,
+  "timeout_seconds": 2700
+}
