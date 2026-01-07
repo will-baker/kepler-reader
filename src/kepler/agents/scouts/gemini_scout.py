@@ -2,8 +2,10 @@
 
 import asyncio
 import logging
-import os
 from datetime import datetime
+
+import certifi
+import httpx
 
 from kepler.agents.scouts.base_scout import BaseScout
 from kepler.config.settings import Settings
@@ -29,20 +31,26 @@ class GeminiDeepResearchScout(BaseScout):
     def _get_client(self):
         """Lazily initialize Gemini client."""
         if self._client is None:
-            # Set SSL certificate environment variable if custom cert path provided
-            if self.settings.ssl_cert_path:
-                logger.debug(f"Setting SSL cert path: {self.settings.ssl_cert_path}")
-                os.environ.setdefault("REQUESTS_CA_BUNDLE", self.settings.ssl_cert_path)
-                os.environ.setdefault("SSL_CERT_FILE", self.settings.ssl_cert_path)
-
             from google import genai
+            from google.genai.types import HttpOptions
 
-            logger.debug("Creating Gemini client with google.genai")
+            logger.debug("Creating Gemini client with certifi SSL bundle")
             try:
-                self._client = genai.Client(api_key=self.settings.google_api_key)
+                # Explicitly use certifi's CA bundle for SSL verification
+                # This ensures consistent behavior across different runtime contexts
+                http_client = httpx.Client(verify=certifi.where())
+                http_options = HttpOptions(httpxClient=http_client)
+
+                self._client = genai.Client(
+                    api_key=self.settings.google_api_key,
+                    http_options=http_options,
+                )
                 logger.debug("Gemini client created successfully")
             except Exception as e:
-                logger.error(f"Failed to create Gemini client: {type(e).__name__}: {str(e)}", exc_info=True)
+                logger.error(
+                    f"Failed to create Gemini client: {type(e).__name__}: {str(e)}",
+                    exc_info=True,
+                )
                 raise
         return self._client
 
