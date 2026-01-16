@@ -2005,6 +2005,159 @@ def run_discovery(custom_prompt=None):
 
 ---
 
+## Implementation Status (Updated: 2026-01-16)
+
+### Completed Features
+
+**Core Infrastructure:**
+- [x] Project structure with `src/kepler/` package layout
+- [x] Pydantic-based settings with environment variable loading
+- [x] Kepler home initialization (`~/.kepler/` directory structure)
+- [x] Logging configuration with file output to `~/.kepler/logs/`
+- [x] 30-day rolling cleanup of old runs
+
+**Agent System:**
+- [x] Orchestrator Agent (Claude Sonnet) - generates scout prompts from preferences
+- [x] Curator Agent (Claude Sonnet) - synthesizes scout outputs into top 10
+- [x] X Scout (xAI grok-beta with x_search tool) - searches X/Twitter
+- [x] OpenAI Deep Research Scout (o3-deep-research model)
+- [x] Gemini Deep Research Scout (deep-research-pro-preview-12-2025 agent)
+- [x] Base scout class with blacklist filtering and JSON parsing
+
+**Discovery Pipeline:**
+- [x] DiscoveryRunner orchestrating full pipeline
+- [x] Parallel scout execution via `asyncio.gather()`
+- [x] Progress callbacks for TUI status updates
+- [x] Run output persistence (JSON files per run)
+
+**Article Extraction:**
+- [x] HTTP fetcher with httpx (async)
+- [x] Content extraction via trafilatura
+- [x] Markdown conversion with markdownify
+- [x] Article cache manager
+
+**TUI (Textual):**
+- [x] Main app with 40/60 split pane layout
+- [x] Article list pane with selection highlighting
+- [x] Reader pane with fixed header and scrollable content
+- [x] Header bar with version and run status
+- [x] Footer bar with context-sensitive shortcuts
+- [x] Splash screen with ASCII art logo
+- [x] Help screen with keyboard shortcuts
+- [x] Run discovery dialog with custom prompt input
+- [x] See-less feedback dialog
+
+**User Features:**
+- [x] All keyboard shortcuts (navigation, triage, actions)
+- [x] Save articles to `SavedArticles.md`
+- [x] See-less feedback with Haiku-generated preferences
+- [x] Open in browser (single and bulk)
+- [x] Copy URL and markdown link to clipboard
+
+**Templates:**
+- [x] Orchestrator system prompt
+- [x] Curator system prompt
+- [x] Scout templates (X, OpenAI, Gemini)
+- [x] Default Preferences.md
+
+### Scout Status
+
+| Scout | Status | Notes |
+|-------|--------|-------|
+| **X Scout (xAI)** | ✅ Working | Uses grok-beta with x_search tool. Requires `GRPC_DNS_RESOLVER=native` for IPv4 on corporate networks. |
+| **OpenAI Deep Research** | ⏳ Pending Verification | Requires organization verification for `o3-deep-research` model. Code is implemented and ready. |
+| **Gemini Deep Research** | ✅ Working | Uses Interactions API with `deep-research-pro-preview-12-2025` agent. Requires explicit certifi SSL bundle. |
+
+### SSL/Network Configuration
+
+The application supports corporate proxy environments with custom SSL certificates:
+
+**Settings (via `.env`):**
+```bash
+KEPLER_VERIFY_SSL=true
+KEPLER_SSL_CERT_PATH=/path/to/corporate-certs.pem
+```
+
+**Per-Scout SSL Handling:**
+
+| Scout | SSL Method | Reason |
+|-------|-----------|--------|
+| X Scout (xAI) | gRPC env vars (`GRPC_DEFAULT_SSL_ROOTS_FILE_PATH`) | xAI SDK uses gRPC which respects these env vars |
+| OpenAI | Custom httpx client with cert path | OpenAI SDK accepts `http_client` parameter |
+| Gemini | Custom httpx client with `certifi.where()` | Gemini requires explicit certifi bundle to avoid SSL context issues in Textual workers |
+| Anthropic (Orchestrator/Curator) | Custom httpx client with cert path | Anthropic SDK accepts `http_client` parameter |
+| Article Fetcher | Custom httpx client with cert path | Direct httpx usage |
+
+**Important:** Gemini Deep Research does NOT use the custom corporate certificate. Testing revealed that Google's API endpoints work with standard SSL verification (certifi), and using the corporate cert actually breaks the connection. The scout explicitly uses `certifi.where()` for consistent behavior across runtime contexts.
+
+### Outstanding Issues
+
+1. **OpenAI Deep Research Scout**: Requires organization verification at https://platform.openai.com/settings/organization/general to access `o3-deep-research` model. Once verified, the scout should work as implemented.
+
+2. **Timezone Handling**: Fixed. Both timezone-aware and timezone-naive datetimes are now handled correctly in `article.py` and `time_helpers.py`.
+
+### Known Limitations (v1)
+
+- Scheduled runs require TUI to be open (not a background daemon)
+- No retry logic for failed extractions (browser fallback is used)
+- No search/filter in current inbox
+- Cannot edit preferences from within TUI (use external editor)
+- No undo for "see less" (manually edit Preferences.md)
+- No persistent scroll position within articles
+
+### File Structure (Implemented)
+
+```
+~/.kepler/
+├── .env                          # API keys
+├── Preferences.md                # User preferences
+├── SavedArticles.md              # Saved articles history
+├── schedule.json                 # Scheduled runs config
+├── templates/
+│   ├── orchestrator.md
+│   └── curator.md
+├── scouts/
+│   ├── x-scout/
+│   │   ├── template.md
+│   │   └── config.json
+│   ├── deepresearch-openai/
+│   │   ├── template.md
+│   │   └── config.json
+│   └── deepresearch-gemini/
+│       ├── template.md
+│       └── config.json
+├── logs/
+│   └── kepler-YYYYMMDD.log       # Daily log files
+└── runs/
+    └── YYYY-MM-DDTHH-MM-SSZ/     # Per-run outputs
+        ├── orchestrator-output.json
+        ├── scout-x.json
+        ├── scout-openai.json
+        ├── scout-gemini.json
+        ├── curator-output.json
+        ├── state.json
+        └── cache/
+            └── article-{rank}.md
+```
+
+### Development Notes
+
+**Running the Application:**
+```bash
+cd /Users/wbaker008/Dev/kepler-reader
+python -m kepler
+```
+
+**Dependencies:**
+- Installed via `pip install -e .` (editable install)
+- Key packages: textual, anthropic, openai, google-genai, xai-sdk, trafilatura, httpx, certifi
+
+**Debugging:**
+- Logs are written to `~/.kepler/logs/kepler-YYYYMMDD.log`
+- Use `logger.warning()` for visibility during debugging (INFO level is default)
+
+---
+
 **End of Specification**
 
 This document should be treated as the source of truth for Kepler v0.1.0 development. Any ambiguities or questions should be resolved by referring back to the product philosophy and user mental model sections.
